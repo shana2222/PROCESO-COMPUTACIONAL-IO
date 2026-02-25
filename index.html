@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad: El Ciclo de Información y Hardware</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #d35400; /* Naranja quemado */
+            --info: #3498db;
+            --bg-body: #fdfefe;
+            --success: #27ae60;
+            --error: #c0392b;
+            --light-gray: #ecf0f1;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--bg-body);
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border-top: 5px solid var(--accent);
+        }
+
+        /* HEADER */
+        header { text-align: center; margin-bottom: 40px; }
+        h1 { font-family: 'Poppins', sans-serif; color: var(--primary); font-size: 2.2rem; margin-bottom: 5px; }
+        
+        .student-info {
+            display: flex; gap: 20px; justify-content: center; margin-top: 20px; flex-wrap: wrap;
+        }
+        input[type="text"] {
+            padding: 12px; border: 2px solid #ddd; border-radius: 6px; width: 250px; transition: 0.3s;
+        }
+        input[type="text"]:focus { outline: none; border-color: var(--accent); }
+
+        /* SECCIONES */
+        section { margin-bottom: 60px; border-bottom: 1px solid #eee; padding-bottom: 40px; }
+        section:last-child { border-bottom: none; }
+
+        h2 {
+            font-family: 'Poppins', sans-serif;
+            color: var(--primary);
+            border-left: 6px solid var(--accent);
+            padding-left: 15px;
+            font-size: 1.8rem;
+            background: #f8f9fa;
+            padding: 10px 0 10px 15px;
+            border-radius: 0 5px 5px 0;
+            margin-bottom: 30px;
+        }
+
+        h3 { color: var(--accent); margin-top: 25px; display: flex; align-items: center; gap: 10px; }
+
+        /* ESTILOS DE REPASO */
+        .theory-content {
+            background: #e8f6f3;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--info);
+            margin-bottom: 30px;
+        }
+        .theory-content ul { padding-left: 20px; }
+        .theory-content li { margin-bottom: 10px; }
+
+        /* FLASHCARDS (CORREGIDO) */
+        .flashcard-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .flashcard {
+            background-color: transparent;
+            width: 220px;
+            height: 160px;
+            perspective: 1000px; /* Esencial para el efecto 3D */
+            cursor: pointer;
+        }
+
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-radius: 10px;
+        }
+
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden; /* Oculta la parte trasera al girar */
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        .flashcard-front {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .flashcard-back {
+            background-color: var(--accent);
+            color: white;
+            transform: rotateY(180deg); /* La parte de atrás ya está girada */
+            font-size: 0.9em;
+        }
+        
+        .flashcard i { margin-bottom: 10px; }
+
+        /* TEORÍA PROFUNDA */
+        .deep-concept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        .concept-card {
+            background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+        .concept-icon { font-size: 2rem; color: var(--primary); margin-bottom: 10px; }
+        .tech-term { font-weight: bold; color: var(--accent); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* ANALOGÍA PIZZERÍA */
+        .analogy-box {
+            background: #fff8e1; border: 2px dashed #f1c40f; padding: 20px; border-radius: 10px; margin-top: 30px;
+        }
+        .analogy-row { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 15px; }
+        .analogy-icon { font-size: 1.5rem; color: #d35400; width: 40px; text-align: center; }
+
+        /* SIMULADORES */
+        .simulator-wrapper {
+            display: flex; flex-wrap: wrap; gap: 40px; margin-bottom: 50px;
+            background: #f4f6f7; padding: 30px; border-radius: 15px;
+        }
+        
+        .app-phone {
+            flex: 1; min-width: 300px; max-width: 350px; margin: 0 auto;
+            background: #2c3e50; padding: 15px; border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2); border: 2px solid #34495e;
+        }
+
+        .app-screen {
+            background: white; border-radius: 20px; padding: 20px;
+            min-height: 480px; display: flex; flex-direction: column; overflow-y: auto;
+            position: relative;
+        }
+
+        .app-header {
+            text-align: center; font-weight: bold; margin-bottom: 15px;
+            padding-bottom: 10px; border-bottom: 1px solid #eee; color: var(--primary);
+        }
+
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 5px; color: #555; }
+        .form-group select, .form-group input { 
+            width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; font-size: 0.9rem;
+        }
+
+        .btn-app {
+            background: var(--accent); color: white; border: none; width: 100%;
+            padding: 10px; border-radius: 5px; font-weight: bold; cursor: pointer; margin-top: 10px;
+        }
+        .btn-app:hover { background: #ba4a00; }
+
+        .result-area {
+            margin-top: 20px; padding: 15px; background: #eaf2f8; 
+            border-radius: 8px; font-size: 0.9rem; display: none;
+            border-left: 4px solid var(--accent);
+            animation: fadeIn 0.5s; line-height: 1.4;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .analysis-panel { flex: 1; min-width: 300px; }
+        .analysis-q { margin-bottom: 15px; background: white; padding: 15px; border-radius: 8px; border: 1px solid #eee; }
+        textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin-top: 5px; font-family: inherit; }
+
+        /* BUTTONS */
+        .btn-main {
+            display: block; width: 100%; padding: 18px;
+            background: var(--success); color: white; font-size: 1.2rem;
+            border: none; border-radius: 50px; cursor: pointer; margin-top: 30px;
+            opacity: 0.6; pointer-events: none; transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+        .btn-main.active { opacity: 1; pointer-events: all; }
+        .btn-main:hover { transform: translateY(-3px); }
+
+        footer { text-align: center; margin-top: 50px; color: #95a5a6; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Sistemas Computacionales </h1>
+        <p>Unidad de Aprendizaje: Entrada - Salida de la información</p>
+        
+        <div class="student-info">
+            <input type="text" id="studentName" placeholder="Nombre del Estudiante">
+            <input type="text" id="studentGroup" placeholder="Grupo / Curso">
+        </div>
+    </header>
+
+    <section>
+        <h2>1. Repasando Conceptos</h2>
+        
+        <div class="theory-content">
+            <p>Las computadoras son máquinas diseñadas para procesar información. Para que esto suceda, existe un flujo constante de datos:</p>
+            <ul>
+                <li><strong>Entrada (Input):</strong> Es la información que la computadora <em>recibe</em> del mundo exterior. Puede venir de ti (al escribir), de sensores (GPS, cámara) o de internet.</li>
+                <li><strong>Procesamiento:</strong> La computadora "piensa" y transforma esos datos.</li>
+                <li><strong>Salida (Output):</strong> Es la información que la computadora <em>entrega</em> al usuario después de procesarla (imágenes en pantalla, sonido, vibración).</li>
+            </ul>
+        </div>
+
+        <p>Haz clic en las tarjetas para recordar las definiciones básicas:</p>
+        
+        <div class="flashcard-container">
+            <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">
+                        <i class="fa-solid fa-microchip fa-3x"></i>
+                        <h3>Hardware</h3>
+                    </div>
+                    <div class="flashcard-back">
+                        <p>Lo físico. Lo que puedes ver y tocar de la computadora.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">
+                        <i class="fa-solid fa-file-code fa-3x"></i>
+                        <h3>Información</h3>
+                    </div>
+                    <div class="flashcard-back">
+                        <p>Datos que tienen significado para nosotros (Texto, Imágenes, Sonido).</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                <div class="flashcard-inner">
+                    <div class="flashcard-front">
+                        <i class="fa-solid fa-robot fa-3x"></i>
+                        <h3>Algoritmo</h3>
+                    </div>
+                    <div class="flashcard-back">
+                        <p>Una serie de pasos o instrucciones para resolver un problema.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>2. Profundización Técnica</h2>
+        <p>Decir que la entrada es "escribir" es correcto, pero técnicamente es mucho más. Vamos a desglosar qué sucede realmente dentro de la máquina.</p>
+
+        <div class="deep-concept-grid">
+            
+            <div class="concept-card">
+                <div class="concept-icon"><i class="fa-solid fa-right-to-bracket"></i></div>
+                <h3>La Entrada (Input)</h3>
+                <span class="tech-term">Transducción de Señal</span>
+                <p>Técnicamente, la entrada es el proceso de convertir el <strong>mundo físico</strong> en <strong>señales digitales (binarias)</strong>.</p>
+                <p>El hardware de entrada toma una acción (presionar una tecla, hablar, mover el celular) y la transforma en 0s y 1s que la CPU puede entender.</p>
+                <ul>
+                    <li><strong>Manual:</strong> Teclado, Mouse, Pantalla Táctil.</li>
+                    <li><strong>Automática (Sensores):</strong> Micrófono (sonido a datos), Cámara (luz a píxeles), GPS (posición satelital).</li>
+                </ul>
+            </div>
+
+            <div class="concept-card">
+                <div class="concept-icon"><i class="fa-solid fa-microchip"></i></div>
+                <h3>Procesamiento</h3>
+                <span class="tech-term">Algoritmos y Lógica</span>
+                <p>Es donde la CPU ejecuta instrucciones. Toma los datos de entrada y aplica reglas.</p>
+                <p><em>Ejemplo:</em> Si la entrada es "presionar barra espaciadora", el procesamiento es calcular la fuerza del salto del personaje en el juego.</p>
+            </div>
+
+            <div class="concept-card">
+                <div class="concept-icon"><i class="fa-solid fa-database"></i></div>
+                <h3>Almacenamiento</h3>
+                <span class="tech-term">Volátil vs No Volátil</span>
+                <p>No basta con procesar, hay que guardar. Existen dos tipos:</p>
+                <ul>
+                    <li><strong>Memoria RAM (Volátil):</strong> Es la "mesada de trabajo". Guarda los datos que se usan <em>en este momento</em>. Si apagas la PC, se borra.</li>
+                    <li><strong>Disco/SSD (No Volátil):</strong> Es la "despensa". Guarda tus fotos, apps y archivos <em>para siempre</em>, aunque apagues la PC.</li>
+                </ul>
+            </div>
+
+            <div class="concept-card">
+                <div class="concept-icon"><i class="fa-solid fa-desktop"></i></div>
+                <h3>La Salida (Output)</h3>
+                <span class="tech-term">Renderizado y Actuadores</span>
+                <p>Es el proceso inverso a la entrada: convierte los <strong>datos digitales</strong> de vuelta al <strong>mundo físico</strong> para que los humanos podamos entenderlos.</p>
+                <ul>
+                    <li><strong>Visual:</strong> La tarjeta gráfica convierte datos en píxeles de luz (Monitor).</li>
+                    <li><strong>Auditiva:</strong> La tarjeta de sonido convierte datos en ondas sonoras (Parlantes).</li>
+                    <li><strong>Física:</strong> Motores que vibran o brazos robóticos (Impresoras 3D).</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="analogy-box">
+            <h3 style="margin-top:0; color:#d35400; text-align:center;">Para entenderlo mejor: La Analogía de la Pizzería</h3>
+            
+            <div class="analogy-row">
+                <div class="analogy-icon"><i class="fa-solid fa-pen"></i></div>
+                <div><strong>ENTRADA (El Pedido):</strong> El mozo anota "Una de muzzarella". En la PC, es cuando escribes o haces clic.</div>
+            </div>
+            
+            <div class="analogy-row">
+                <div class="analogy-icon"><i class="fa-solid fa-fire-burner"></i></div>
+                <div><strong>PROCESAMIENTO (La Cocina):</strong> El cocinero transforma la harina y el queso. En la PC, la CPU calcula y transforma datos.</div>
+            </div>
+
+            <div class="analogy-row">
+                <div class="analogy-icon"><i class="fa-solid fa-snowflake"></i></div>
+                <div><strong>ALMACENAMIENTO (La Despensa/Heladera):</strong> Donde se guardan los ingredientes hasta que se necesiten. En la PC, es el Disco Duro.</div>
+            </div>
+
+            <div class="analogy-row">
+                <div class="analogy-icon"><i class="fa-solid fa-utensils"></i></div>
+                <div><strong>SALIDA (La Pizza en la Mesa):</strong> ¡El producto final! Caliente y lista. En la PC, es la imagen, el sonido o la impresión.</div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>3. Laboratorio de Apps </h2>
+        <p>Interactúa con estas aplicaciones. Observa cómo el cambio en las ENTRADAS afecta drásticamente el PROCESAMIENTO y la SALIDA.</p>
+
+        <div class="simulator-wrapper">
+            <div class="app-phone">
+                <div class="app-screen">
+                    <div class="app-header"><i class="fa-solid fa-paw"></i> Pet Match 2.0</div>
+                    
+                    <div class="form-group">
+                        <label>1. ¿Tienes alergias?</label>
+                        <select id="petAllergy">
+                            <option value="no">No</option>
+                            <option value="yes">Sí, estornudo mucho</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>2. Tu espacio en casa:</label>
+                        <select id="petSpace">
+                            <option value="house">Casa con jardín grande</option>
+                            <option value="apt">Apartamento sin balcón</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>3. Presupuesto mensual:</label>
+                        <select id="petBudget">
+                            <option value="high">Puedo gastar bastante</option>
+                            <option value="low">Prefiero gastar poco</option>
+                        </select>
+                    </div>
+
+                    <button class="btn-app" onclick="runPetApp()">Buscar Compañero</button>
+                    <div id="petResult" class="result-area"></div>
+                </div>
+            </div>
+
+            <div class="analysis-panel">
+                <h3>Análisis: Pet Match</h3>
+                <div class="analysis-q">
+                    <label><strong>1. Entradas Técnicas:</strong> ¿Qué tipo de datos recibe esta app? ¿Son datos de texto, selecciones lógicas o imágenes?</label>
+                    <textarea id="ansPetInput" rows="2"></textarea>
+                </div>
+                <div class="analysis-q">
+                    <label><strong>2. Procesamiento:</strong> Describe la lógica. ¿Cómo usa la app el dato de "Alergia" y "Espacio" para decidir?</label>
+                    <textarea id="ansPetProcess" rows="3"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="simulator-wrapper" style="background: #fbfbfb; border: 1px solid #eee;">
+            <div class="app-phone">
+                <div class="app-screen">
+                    <div class="app-header" style="color: #8e44ad;"><i class="fa-solid fa-book-open"></i> Story Maker Pro</div>
+                    
+                    <div class="form-group">
+                        <label>Género Literario (Define la estructura):</label>
+                        <select id="storyGenre">
+                            <option value="scifi">Ciencia Ficción (Futuro)</option>
+                            <option value="horror">Terror (Miedo)</option>
+                            <option value="adventure">Aventura (Exploración)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nombre del Protagonista:</label>
+                        <input type="text" id="storyName" placeholder="Ej: Capitán Leo">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Un Objeto Clave:</label>
+                        <input type="text" id="storyObject" placeholder="Ej: Cristal de Poder">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Un Lugar:</label>
+                        <input type="text" id="storyPlace" placeholder="Ej: Marte">
+                    </div>
+
+                    <button class="btn-app" style="background: #8e44ad;" onclick="runStoryApp()">Generar Historia Completa</button>
+                    <div id="storyResult" class="result-area" style="border-left-color: #8e44ad; color: #2e1a36;"></div>
+                </div>
+            </div>
+
+            <div class="analysis-panel">
+                <h3>Análisis: Story Maker</h3>
+                <div class="analysis-q">
+                    <label><strong>3. Entradas:</strong> ¿Qué datos escribiste en el teclado?</label>
+                    <textarea id="ansStoryInput" rows="2"></textarea>
+                </div>
+                <div class="analysis-q">
+                    <label><strong>4. Salida:</strong> Prueba cambiar solo el Género (SciFi a Terror). ¿Cómo cambia drásticamente la historia aunque el nombre y objeto sean los mismos?</label>
+                    <textarea id="ansStoryOutput" rows="3"></textarea>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h2>4. Bitácora de Diseño de Sistemas</h2>
+        <p>Aplica lo aprendido. Diseña un sistema para solucionar un problema real (ej: "Alimentador automático de perros" o "Sistema de seguridad escolar"). Usa los términos técnicos.</p>
+        
+        <div class="analysis-q" style="border-top: 5px solid var(--accent);">
+            <label><strong>Nombre del Sistema:</strong></label>
+            <input type="text" id="finalAppName" style="width: 100%; margin-bottom: 15px;">
+
+            <label><strong>Entrada (Inputs y Sensores):</strong> ¿Qué hardware captura los datos? (Cámaras, termómetros, botones).</label>
+            <textarea id="finalInput" rows="2"></textarea>
+
+            <label><strong>Almacenamiento (Datos):</strong> ¿Qué información necesita guardar el sistema? (Usuarios, horarios, videos).</label>
+            <textarea id="finalStorage" rows="2"></textarea>
+
+            <label><strong>Procesamiento (Lógica):</strong> ¿Qué decisión toma el sistema con esos datos?</label>
+            <textarea id="finalProcess" rows="2"></textarea>
+
+            <label><strong>Salida (Hardware y Acción):</strong> ¿Qué sucede físicamente o en pantalla? (Suena alarma, se abre puerta, etc).</label>
+            <textarea id="finalOutput" rows="2"></textarea>
+        </div>
+
+        <div id="feedbackMsg" style="text-align: center; color: var(--error); font-weight: bold; margin-top: 10px;"></div>
+
+        <button id="btnPDF" class="btn-main" onclick="generatePDF()">
+            <i class="fa-solid fa-file-pdf"></i> Verificar y Descargar PDF
+        </button>
+    </section>
+
+    <footer>
+        <p>Unidad de Aprendizaje Digital - Modelo de Procesamiento de Información</p>
+    </footer>
+</div>
+
+<script>
+    // --- LÓGICA PET MATCH 2.0 ---
+    function runPetApp() {
+        const allergy = document.getElementById('petAllergy').value;
+        const space = document.getElementById('petSpace').value;
+        const budget = document.getElementById('petBudget').value;
+        const res = document.getElementById('petResult');
+
+        let pet = "";
+        let details = "";
+        let icon = "";
+
+        // Algoritmo de decisión más complejo
+        if (allergy === "yes") {
+            // Con alergia
+            if (budget === "high") {
+                pet = "Gato Esfinge (Sin pelo)";
+                icon = "<i class='fa-solid fa-cat'></i>";
+                details = "Ideal para alérgicos con presupuesto, requieren cuidados de piel.";
+            } else {
+                pet = "Pez Betta";
+                icon = "<i class='fa-solid fa-fish'></i>";
+                details = "Económico, hermoso y 100% libre de alergias.";
+            }
+        } else {
+            // Sin alergia
+            if (space === "house" && budget === "high") {
+                pet = "Golden Retriever";
+                icon = "<i class='fa-solid fa-dog'></i>";
+                details = "Tienes espacio y presupuesto para mantener a un perro grande y feliz.";
+            } else if (space === "apt" && budget === "low") {
+                pet = "Hámster";
+                icon = "<i class='fa-solid fa-otter'></i>"; 
+                details = "Ocupa poco espacio y su comida es barata.";
+            } else if (space === "apt" && budget === "high") {
+                pet = "Bulldog Francés";
+                icon = "<i class='fa-solid fa-dog'></i>";
+                details = "Perro de departamento, pero requiere veterinario frecuente.";
+            } else {
+                pet = "Gato Mestizo";
+                icon = "<i class='fa-solid fa-cat'></i>";
+                details = "Se adapta a todo y es un compañero leal.";
+            }
+        }
+
+        res.style.display = 'block';
+        res.innerHTML = `${icon} <strong>Resultado: ${pet}</strong><br><small>${details}</small>`;
+    }
+
+    // --- LÓGICA STORY MAKER PRO (Historias coherentes y largas) ---
+    function runStoryApp() {
+        const genre = document.getElementById('storyGenre').value;
+        const name = document.getElementById('storyName').value || "Alex";
+        const object = document.getElementById('storyObject').value || "el amuleto";
+        const place = document.getElementById('storyPlace').value || "la ciudad prohibida";
+        const res = document.getElementById('storyResult');
+
+        let story = "";
+
+        if (genre === 'scifi') {
+            story = `<strong>Capítulo 1: La Señal.</strong><br>En el año 3050, el comandante ${name} recibió una transmisión desde ${place}. Los sensores indicaban niveles de radiación letales.<br><br>
+                     <strong>Capítulo 2: El Hallazgo.</strong><br>Al aterrizar, ${name} encontró ${object}, un dispositivo capaz de curvar el tiempo. Pero no estaba solo; los drones de seguridad se activaron.<br><br>
+                     <strong>Desenlace:</strong><br>Usando ${object} en el último segundo, ${name} logró teletransportarse a la base, dejando atrás ${place} justo antes de que explotara.`;
+        } else if (genre === 'horror') {
+            story = `<strong>La Noche Eterna.</strong><br>Nadie se atrevía a entrar a ${place} después de medianoche. Pero ${name}, impulsado por la curiosidad, cruzó el umbral. El aire estaba helado.<br><br>
+                     <strong>El Encuentro.</strong><br>En el suelo yacía ${object}. Al recogerlo, ${name} sintió una mano fría en su hombro. Las puertas de ${place} se cerraron de golpe.<br><br>
+                     <strong>Final:</strong><br>${name} usó ${object} para romper la ventana y escapar, pero juró que nunca dejaría de escuchar esos pasos detrás de él.`;
+        } else {
+            story = `<strong>La Gran Búsqueda.</strong><br>El mapa antiguo decía que el tesoro estaba escondido en el corazón de ${place}. El explorador ${name} preparó su mochila y partió al amanecer.<br><br>
+                     <strong>El Obstáculo.</strong><br>Para cruzar el puente colgante, ${name} tuvo que sacrificar su posesión más valiosa, pero logró conservar ${object}. Era la llave maestra.<br><br>
+                     <strong>Victoria:</strong><br>Al insertar ${object} en la puerta del templo en ${place}, la pared se abrió revelando montañas de oro. ¡${name} era rico!`;
+        }
+
+        res.style.display = 'block';
+        res.innerHTML = story;
+    }
+
+    // --- VALIDACIÓN Y PDF ---
+    function validate() {
+        const inputs = [
+            document.getElementById('ansPetInput').value,
+            document.getElementById('ansPetProcess').value,
+            document.getElementById('ansStoryInput').value,
+            document.getElementById('ansStoryOutput').value,
+            document.getElementById('finalInput').value,
+            document.getElementById('finalStorage').value
+        ];
+        
+        const name = document.getElementById('studentName').value;
+        const feedback = document.getElementById('feedbackMsg');
+        const btn = document.getElementById('btnPDF');
+
+        if (!name) {
+            feedback.innerText = "Por favor, escribe tu nombre arriba.";
+            return false;
+        }
+
+        // Chequear que los campos tengan contenido real (> 5 letras)
+        const isComplete = inputs.every(txt => txt.trim().length > 5);
+
+        if (!isComplete) {
+            feedback.innerText = "Debes completar todos los campos de análisis y diseño con respuestas detalladas.";
+            btn.classList.remove('active');
+            return false;
+        }
+
+        feedback.innerText = "";
+        btn.classList.add('active');
+        return true;
+    }
+
+    document.querySelectorAll('input, textarea').forEach(el => {
+        el.addEventListener('input', validate);
+    });
+
+    function generatePDF() {
+        if (!validate()) return;
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        const name = document.getElementById('studentName').value;
+        const group = document.getElementById('studentGroup').value;
+
+        // Colors
+        const primary = [44, 62, 80];
+        const accent = [230, 126, 34];
+
+        // Header
+        doc.setFillColor(...primary);
+        doc.rect(0, 0, 210, 35, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(16);
+        doc.text("Evidencia: Hardware y Ciclo de Información", 105, 15, { align: "center" });
+        doc.setFontSize(11);
+        doc.text(`Estudiante: ${name} | Grupo: ${group}`, 105, 25, { align: "center" });
+
+        let y = 45;
+        doc.setTextColor(0,0,0);
+
+        const addSectionTitle = (title) => {
+            if (y > 270) { doc.addPage(); y = 20; }
+            doc.setFontSize(14);
+            doc.setTextColor(...accent);
+            doc.text(title, 20, y);
+            y += 8;
+        };
+
+        const addField = (label, content) => {
+            if (y > 270) { doc.addPage(); y = 20; }
+            doc.setFontSize(11);
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(50, 50, 50);
+            doc.text(label, 20, y);
+            y += 5;
+            
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(80, 80, 80);
+            const lines = doc.splitTextToSize(content, 170);
+            doc.text(lines, 20, y);
+            y += (lines.length * 5) + 8;
+        };
+
+        // 1. Mascotas
+        addSectionTitle("1. Análisis: Pet Match 2.0");
+        addField("Entradas Técnicas:", document.getElementById('ansPetInput').value);
+        addField("Lógica de Procesamiento:", document.getElementById('ansPetProcess').value);
+
+        // 2. Historias
+        if (y > 250) { doc.addPage(); y = 20; }
+        addSectionTitle("2. Análisis: Story Maker Pro");
+        addField("Entradas de Usuario:", document.getElementById('ansStoryInput').value);
+        addField("Impacto de la Salida (Género):", document.getElementById('ansStoryOutput').value);
+
+        // 3. Diseño Propio
+        if (y > 240) { doc.addPage(); y = 20; }
+        addSectionTitle("3. Diseño de Sistema Propio");
+        addField("Nombre del Sistema:", document.getElementById('finalAppName').value);
+        addField("Entrada (Hardware):", document.getElementById('finalInput').value);
+        addField("Almacenamiento (Datos):", document.getElementById('finalStorage').value);
+        addField("Procesamiento (Decisiones):", document.getElementById('finalProcess').value);
+        addField("Salida (Acción):", document.getElementById('finalOutput').value);
+
+        doc.save(`CicloInformacion_${name.replace(/\s/g, '_')}.pdf`);
+    }
+</script>
+
+</body>
+</html>
